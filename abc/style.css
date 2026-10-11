@@ -1,0 +1,182 @@
+:root {
+    --bg: #1a0a00;
+    --panel: #28190a;
+    --gold: #e8c060;
+    --gold-dim: rgba(232, 192, 96, 0.35);
+    --text: #f3e6c8;
+    --muted: #b8a37a;
+    --paper: #fbf6ea;
+    --ink: #1d1408;
+    --sel: #d0451b;
+    --play: #1f7a8c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px max(12px, env(safe-area-inset-left));
+    background: var(--bg);
+    border-bottom: 1px solid var(--gold-dim);
+}
+
+.bar h1 {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--gold);
+    font: inherit;
+    font-size: 18px;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover { border-color: var(--gold); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn.ghost { border-color: transparent; background: none; }
+.btn.small { height: 34px; font-size: 14px; }
+.btn.play { min-width: 56px; background: var(--gold); color: var(--bg); }
+.btn.play.on { background: var(--play); color: #fff; border-color: var(--play); }
+
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 16px;
+}
+
+.hint {
+    margin: 4px 0 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#paper-wrap {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 6px 0;
+    min-height: 160px;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+    outline: none;
+}
+
+#paper svg { display: block; margin: 0 auto; }
+
+/* The selected note, the notes sounding during playback, and the pitch drag */
+#paper .sel { fill: var(--sel); color: var(--sel); }
+#paper .sel path { stroke: var(--sel); }
+#paper .playing { fill: var(--play); color: var(--play); }
+#paper-wrap.dragging { box-shadow: 0 0 0 2px var(--sel); }
+
+.warn {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(208, 69, 27, 0.15);
+    color: #f0b49a;
+    font-size: 13px;
+    white-space: pre-line;
+}
+
+details { margin-top: 14px; }
+
+summary {
+    cursor: pointer;
+    color: var(--gold);
+    padding: 4px 0;
+}
+
+textarea {
+    width: 100%;
+    min-height: 160px;
+    margin-top: 6px;
+    padding: 10px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 8px;
+    background: #120700;
+    color: var(--text);
+    font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    resize: vertical;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.tools {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(26, 10, 0, 0.96);
+    border-top: 1px solid var(--gold-dim);
+}
+
+.tools .btn {
+    flex: 1 1 0;
+    max-width: 64px;
+    min-width: 0;
+    padding: 0;
+    height: 44px;
+    font-size: 22px;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.toast.show { opacity: 1; }

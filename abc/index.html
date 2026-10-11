@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a0a00">
+    <title>ABC Score</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+    <header class="bar">
+        <a href="../" class="btn ghost" aria-label="Back to games">←</a>
+        <h1>ABC Score</h1>
+        <button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+        <button class="btn play" id="play" title="Play / stop (Space)">▶</button>
+    </header>
+
+    <main>
+        <p class="hint" id="hint"></p>
+        <div id="paper-wrap"><div id="paper"></div></div>
+        <p class="warn" id="warn" hidden></p>
+
+        <details id="source" open>
+            <summary>ABC code</summary>
+            <textarea id="abc" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <div class="row">
+                <button class="btn small" id="copy">Copy ABC</button>
+                <button class="btn small" id="save-abc">Download .abc</button>
+                <button class="btn small" id="save-midi">Download MIDI</button>
+                <label class="btn small">Open file<input type="file" id="open" accept=".abc,.txt,text/plain" hidden></label>
+                <button class="btn small" id="reset">New</button>
+            </div>
+        </details>
+    </main>
+
+    <nav class="tools" aria-label="Note tools">
+        <button class="btn" data-act="prev" title="Previous note (Shift+Tab)">◀</button>
+        <button class="btn" data-act="next" title="Next note (Tab)">▶</button>
+        <button class="btn" data-act="flat" title="Flat (Shift+↓ or _)">♭</button>
+        <button class="btn" data-act="natural" title="Natural (=)">♮</button>
+        <button class="btn" data-act="sharp" title="Sharp (Shift+↑ or ^)">♯</button>
+        <button class="btn" data-act="dot" title="Dotted (.)">♩.</button>
+        <button class="btn" data-act="rest" title="Note ⇄ rest (R)">𝄽</button>
+        <button class="btn" data-act="insert" title="Add a note after (N or +)">+</button>
+        <button class="btn" data-act="bar" title="Bar line after (|)">|</button>
+        <button class="btn" data-act="delete" title="Delete (Backspace)">⌫</button>
+    </nav>
+
+    <script src="abcjs-basic-min.js"></script>
+    <script src="app.js?v=1"></script>
+</body>
+</html>

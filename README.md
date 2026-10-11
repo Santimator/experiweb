@@ -10,6 +10,7 @@ A small collection of browser games at [santiago-mj.com](https://santiago-mj.com
 | **Carrom** | `carrom.html` | 2–4, or 1 vs AI | Flick the striker to pocket your pieces. |
 | **Go** | `go.html` | 2, or 1 vs AI | 9×9, 13×13 or 19×19 board, with a pass rule and scoring. |
 | **CheRPSs** | `cherpss/` | 2 (local), or 1 vs AI | Chess where every capture becomes a real-time Rock / Scissors / Paper monster duel. |
+| **ABC Score** | `abc/` | 1 | Not a game: a score editor for ABC notation, with playback and export. |
 
 `index.html` is the lobby that links to each listed game.
 
@@ -23,6 +24,16 @@ Chess + Rock-Paper-Scissors. Normal chess moves, but a capture doesn't just happ
 - `cherpss/art.html` loops an automatic demo fight.
 - Matches are saved in the browser's `localStorage`.
 - The code is ES modules (`*.mjs`), so it needs to be served over HTTP. Opening the file directly from disk won't work.
+
+### ABC Score
+
+A small editor for [ABC notation](https://abcnotation.com/), the plain-text music format many music AI models read and write. The ABC text is the document: every edit rewrites it, and the score is drawn from it by [abcjs](https://abcjs.net) (vendored as `abc/abcjs-basic-min.js`, v6.7.1, MIT).
+
+- **Keyboard:** click a note, then ↑↓ move it one staff step (it follows the key), → doubles its length and ← halves it, Tab / Shift+Tab go to the next / previous note, Shift+↑↓ or `^` `_` `=` set an accidental, `.` dots it, `R` swaps note and rest, `N` adds a copy after it, `|` adds a bar line, Backspace deletes it, Space plays (from the selected note), Ctrl+Z / Ctrl+Shift+Z undo and redo. Dragging a note up or down with the mouse also changes its pitch.
+- **Touch:** tap a note, swipe right / left for longer / shorter, hold then drag up / down for pitch. A quick vertical drag still scrolls. The bar at the bottom has the other edits.
+- Every change plays the edited note. Playback uses a small built-in Web Audio synth, so it works offline.
+- **Export:** copy the ABC, or download it as `.abc` or `.mid`. A `.abc` file can be opened, or ABC pasted into the code box. Only the first tune of a file is shown.
+- The current score is kept in `localStorage`.
 
 ### WC Games!
 
@@ -43,6 +54,7 @@ go.html/.js           Go
 style.css             Shared styles for the lobby, Carrom and Go
 cherpss/              Self-contained CheRPSs (own HTML, CSS, modules, art)
 wc/                   WC Games! (page, generic AI, one module per game)
+abc/                  ABC Score (page, editor, vendored abcjs)
 favicon.svg
 _headers              Cloudflare Pages headers (security + caching)
 robots.txt
