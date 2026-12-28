@@ -11,17 +11,17 @@ import {surge,RULES} from './arena.mjs';
 import {spriteAtlas,extraAtlas,spritePose,spriteFrame,extraFrame,courtyard} from './art.mjs';
 
 const W=800,H=736,TAU=Math.PI*2,UNIT=1/40,at=v=>(v-320)*UNIT;
-const PITCH=.86,FOV=30;
+const PITCH=.86,FOV=24,VIEW={far:49.8,z:-.75};
 const TEAM={w:'#f6f2ea',b:'#1f2025'},BAR={w:'#f6f2ea',b:'#c3c6cf'};
 const MODELS={rock:Rock3D,scissors:Scissors3D,paper:Paper3D};
 // models:false puts the painted sprites in the 3D courtyard instead, to compare.
 export const options={models:true};
 
-let gl=null,camera,stages={},actors={},fx,look={x:0,z:0,d:34},shake=0,lastClock=null,lastWorld=null,seen=new WeakSet(),benchState={key:'',seats:[]};
+let gl=null,camera,stages={},actors={},fx,shake=0,lastClock=null,lastWorld=null,seen=new WeakSet(),benchState={key:'',seats:[]};
 
 function start(){
  gl=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;
- camera=new T.PerspectiveCamera(FOV,W/H,1,120);fx=new Effects();}
+ camera=new T.PerspectiveCamera(FOV,W/H,5,140);fx=new Effects();}
 
 // ---- Painted champions standing in the scene ------------------------------------------------
 class Painted{
@@ -96,10 +96,10 @@ class Actor{
   this.group.position.set(x+this.gap[0],0,z+this.gap[1]);
   if(lost&&!this.down){shake=Math.max(shake,.42);fx.burst(x,.4,z,16,{kind:'dust',ring:.5,speed:4,up:1.4,size:.4,life:.7,colour:['#e6d6b8']});if(f.t==='paper')fx.burst(x,1.4,z,26,{kind:'sheet',speed:2.4,up:5,size:.2,life:3.4,colour:['#fbf3dc','#f0ddb0','#d9c2ff']});}this.down=lost;
   let want=Math.atan2(f.dx,f.dy);if(world.done&&!lost)want=0;let d=(want-this.turn)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;if(!lost)this.turn+=d*(1-Math.exp(-20*dt));
-  this.body.group.scale.setScalar((this.model?this.body.size??.93:1)*grow);if(this.model)this.body.group.rotation.y=this.turn;this.arrow.rotation.y=want;
+  this.body.group.scale.setScalar((this.model?this.body.size??1.1:1.12)*grow);if(this.model)this.body.group.rotation.y=this.turn;this.arrow.rotation.y=want;
   this.arrow.visible=!world.done;this.ring.visible=this.edge.visible=!lost;
   this.body.update(f,world,clock,dt,night);
-  const b=this.bubble,goal=lost?0:f.guard?1:f.shield>0?.35:0;b.material.uniforms.power.value+=(goal-b.material.uniforms.power.value)*Math.min(1,dt*16);b.visible=b.material.uniforms.power.value>.02;b.scale.set(1.75*grow,1.8*grow,1.75*grow);b.position.y=1.35*grow;b.material.uniforms.c.value.set(f.guard?'#8fd8ff':'#ffd98f');
+  const b=this.bubble,goal=lost?0:f.guard?1:f.shield>0?.35:0;b.material.uniforms.power.value+=(goal-b.material.uniforms.power.value)*Math.min(1,dt*16);b.visible=b.material.uniforms.power.value>.02;b.scale.set(2*grow,2.05*grow,2*grow);b.position.y=1.5*grow;b.material.uniforms.c.value.set(f.guard?'#8fd8ff':'#ffd98f');
   const healing=f.buff.regen>0&&f.hp<f.startHp&&!world.done;this.aura.material.opacity=grow>1?.35+.2*Math.sin(clock*8):healing?.4+.25*Math.sin(clock*4):0;this.aura.material.color.set(grow>1?'#ffcf5e':'#7fe08f');this.aura.scale.setScalar(grow>1?1.45*grow:1.3);
   // Heavy steps raise dust.
   if(this.model&&f.t==='rock'&&f.moving&&!world.done){this.step+=dt*f.base.speed*UNIT;if(this.step>1.5){this.step=0;fx.burst(at(f.x),.15,at(f.y),3,{kind:'dust',speed:1.2,up:.6,size:.22,life:.5,colour:['#e6d6b8']});}}}
@@ -131,7 +131,7 @@ function seatPieces(support,stage){const list=['w','b'].flatMap(s=>(support?.[s]
  if(benchState.key!==key){benchState.seats.forEach(q=>q.mesh.parent?.remove(q.mesh));benchState={key,seats:[]};
   for(const s of ['w','b']){const mine=list.filter(p=>p.s===s),risk=p=>p.attacker||p.i!==undefined&&p.i===support?.centre,stake=mine.filter(risk),helpers=mine.filter(p=>!risk(p)),x=(s==='w'?-1:1)*BENCH.x;
    const add=(p,z,big)=>{const mesh=chessPiece(p.t,s),size=big?BENCH.scaleBig:BENCH.scaleSmall;mesh.scale.setScalar(size);mesh.rotation.y=(s==='w'?1:-1)*(p.t==='n'?.9:.5);mesh.position.set(x,BENCH.top,z);benchState.seats.push({mesh,p,s,z,size,turn:mesh.rotation.y,big,phase:benchState.seats.length*1.3});};
-   const gap=Math.min(1.5,5/Math.max(1,Math.ceil(helpers.length/2))),half=Math.max(0,stake.length-1)*.8;stake.forEach((p,i)=>add(p,-half+i*1.6,true));
+   const gap=Math.min(1.85,5.2/(Math.ceil(helpers.length/2)+.05)),half=Math.max(0,stake.length-1)*1;stake.forEach((p,i)=>add(p,-half+i*2,true));
    helpers.forEach((p,i)=>{const k=Math.floor(i/2)+(stake.length?1.05:.5);add(p,(i%2?1:-1)*(k*gap+half),false);});}}
  for(const q of benchState.seats)if(q.mesh.parent!==stage)stage.add(q.mesh);}
 function liveBenches(world,clock){for(const q of benchState.seats){const helped=world.aid?.[q.s]?.[q.p.t],active=!world.done&&helped!==undefined&&world.elapsed-helped<.6,won=world.done&&world.result?.winner===q.s,lost=world.done&&!won,m=q.mesh,inward=q.s==='w'?-1:1;
@@ -140,19 +140,14 @@ function liveBenches(world,clock){for(const q of benchState.seats){const helped=
   m.userData.body.material.emissive.set(active?'#33260c':q.big&&!lost?'#1c160a':'#000000');}}
 
 // ---- Camera -----------------------------------------------------------------------------------
-// Never turns, so "up" on the keys is always up on screen. It only eases in when the two are close.
-function frameShot(world,dt,cut){const[a,b]=world.fighters,x=(at(a.x)+at(b.x))/2,z=(at(a.y)+at(b.y))/2,dx=Math.abs(a.x-b.x)*UNIT,dz=Math.abs(a.y-b.y)*UNIT;
- let goal={x:x*.86,z:z*.8,d:Math.max(18.5,Math.min(34,Math.max((dx+6)/.58,(dz*.76+6.4)/.53)))},rate=1.9;
- if(world.done){const w=world.fighters.find(f=>f.s===world.result?.winner);if(w){goal={x:at(w.x)*.75+x*.25,z:at(w.y)*.75+z*.25,d:16};rate=2.6;}}
- else if(world.countdown>1.4)goal={x:0,z:0,d:35};
- if(cut)look={...goal};const k=1-Math.exp(-rate*dt);for(const n of ['x','z','d'])look[n]+=(goal[n]-look[n])*k;
- shake=Math.max(0,shake-dt*1.5);const s=shake*shake*1.1,j=lastClock*60;
- camera.position.set(look.x+Math.sin(j*1.1)*s,1+Math.sin(PITCH)*look.d+Math.sin(j*1.7)*s,look.z+Math.cos(PITCH)*look.d);camera.rotation.set(-PITCH,0,0);camera.updateMatrixWorld();}
+// Fixed: the whole floor and both benches, always. Only a heavy blow shakes it.
+function frameShot(dt){shake=Math.max(0,shake-dt*1.5);const s=shake*shake*1.1,j=lastClock*60;
+ camera.position.set(Math.sin(j*1.1)*s,Math.sin(PITCH)*VIEW.far+Math.sin(j*1.7)*s,VIEW.z+Math.cos(PITCH)*VIEW.far);camera.rotation.set(-PITCH,0,0);camera.updateMatrixWorld();}
 
 // ---- Flat overlay -----------------------------------------------------------------------------
 const spot=new T.Vector3();function toScreen(x,y,z){spot.set(x,y,z).project(camera);return[(spot.x+1)/2*W,(1-spot.y)/2*H];}
 function overlay(c,world){c.textAlign='center';c.lineJoin='round';
- if(!world.done)for(const f of world.fighters){const grow=Math.min(1.6,1+(surge(world,f)-1)*.3),[x,y]=toScreen(at(f.x),(actors[f.s].body.barHeight??3.5)*grow,at(f.y)),w=74,box=(yy,h,k,col)=>{c.fillStyle='#17100bdd';c.beginPath();c.roundRect(x-w/2-2,yy-2,w+4,h+4,4);c.fill();c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,yy,Math.max(0,w*k),h,2);c.fill();};box(y,7,f.hp/f.maxHp,BAR[f.s]);box(y+11,2.5,f.stamina/100,'#7fc4e8');}
+ if(!world.done)for(const f of world.fighters){const grow=Math.min(1.6,1+(surge(world,f)-1)*.3),[x,y]=toScreen(at(f.x),(actors[f.s].body.barHeight??3.5)*grow,at(f.y)),w=62,box=(yy,h,k,col)=>{c.fillStyle='#17100bdd';c.beginPath();c.roundRect(x-w/2-2,yy-2,w+4,h+4,4);c.fill();c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,yy,Math.max(0,w*k),h,2);c.fill();};box(y,7,f.hp/f.maxHp,BAR[f.s]);box(y+11,2.5,f.stamina/100,'#7fc4e8');}
  for(const e of world.effects)if(e.kind==='text'){const age=1-e.life/e.total,[x,y]=toScreen(at(e.x),2.9,at(e.y+32)),n=Number(e.text),size=n>=12?32:n?24:20;c.globalAlpha=Math.min(1,(1-age)*2);c.font=`800 ${size*(1+.35*Math.max(0,1-age*6))}px system-ui`;c.lineWidth=5;c.strokeStyle='#1d130d';c.strokeText(e.text,x+22,y-age*34);c.fillStyle=e.color;c.fillText(e.text,x+22,y-age*34);c.globalAlpha=1;}
  if(world.countdown>0){const n=world.countdown>.5?String(Math.ceil(world.countdown-.4)):'FIGHT';c.font='800 96px system-ui';c.lineWidth=12;c.strokeStyle='#1d130d';c.strokeText(n,W/2,H*.36);c.fillStyle='#ffe4b0';c.fillText(n,W/2,H*.36);}}
 
@@ -163,10 +158,10 @@ export function drawArena(c,world,support,clock=performance.now()/1000){
  const dt=lastClock===null?0:Math.max(0,Math.min(.1,clock-lastClock));lastClock=clock;
  const fresh=lastWorld!==world;if(fresh){lastWorld=world;fx.clear();shake=0;}
  // Sharp on any screen: draw at the size the canvas really has.
- const ratio=Math.min(2,globalThis.devicePixelRatio||1),wide=Math.round(Math.min(1500,Math.max(480,(c.canvas.clientWidth||W)*ratio))),tall=Math.round(wide*H/W);
+ const ratio=Math.min(2,globalThis.devicePixelRatio||1),wide=Math.round(Math.min(1800,Math.max(480,(c.canvas.clientWidth||W)*ratio))),tall=Math.round(wide*H/W);
  if(c.canvas.width!==wide||c.canvas.height!==tall){c.canvas.width=wide;c.canvas.height=tall;}
  if(gl.domElement.width!==wide||gl.domElement.height!==tall)gl.setSize(wide,tall,false);
- frameShot(world,dt,fresh);
+ frameShot(dt);
  for(const f of world.fighters){const id=f.s;let a=actors[id];if(!a||a.type!==f.t||a.model!==(options.models&&!!MODELS[f.t])){a?.group.parent?.remove(a.group);a=actors[id]=new Actor(f);}if(a.group.parent!==stage)stage.add(a.group);a.update(f,world,clock,dt,night);}
  seatPieces(support,stage);liveBenches(world,clock);telegraphs(world,stage);drawCover(world,stage);drawBolts(world,stage,clock);fx.read(world);fx.step(dt);
  court.clouds.position.x=Math.sin(clock*.05)*1.5;

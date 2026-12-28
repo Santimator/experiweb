@@ -35,7 +35,7 @@ const RIG={hips:[null,0,1.02,0],torso:['hips',0,.1,0],head:['torso',0,1.12,.72],
 
 
 export class Rock3D extends Champion3D{
- constructor(side){super('rock',side,RIG,build);this.barHeight=4;
+ constructor(side){super('rock',side,RIG,build);this.barHeight=4.3;
   // Ember eyes, slanted under the brow.
   this.eyes=new T.MeshBasicMaterial({color:'#ff8a1e'});const core=new T.MeshBasicMaterial({color:'#ffe08a'});
   for(const s of [-1,1]){const eye=new T.Mesh(new T.SphereGeometry(1,10,8),this.eyes);eye.position.set(s*.17,.09,.5);eye.scale.set(.145,.075,.06);eye.rotation.z=s*.38;const glow=new T.Mesh(eye.geometry,core);glow.scale.set(.4,.5,1.1);glow.position.z=.15;eye.add(glow);this.parts.head.add(eye);}}

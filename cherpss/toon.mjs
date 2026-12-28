@@ -11,7 +11,7 @@ export const toon=(options={})=>new T.MeshToonMaterial({gradientMap:steps,vertex
 
 // Outlines: the same shape again, slightly inflated and seen from the inside.
 export const outlineMaterial=(color='#1d130d',width=.034)=>new T.ShaderMaterial({side:T.BackSide,uniforms:{ink:{value:new T.Color(color)},width:{value:width}},
- vertexShader:'attribute vec3 hull;uniform float width;void main(){vec4 v=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*hull);v.xyz+=n*width*(-v.z)/22.;gl_Position=projectionMatrix*v;}',
+ vertexShader:'attribute vec3 hull;uniform float width;void main(){vec4 v=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*hull);v.xyz+=n*width*(-v.z)/40.;gl_Position=projectionMatrix*v;}',
  fragmentShader:'uniform vec3 ink;void main(){gl_FragColor=vec4(ink,1.);\n#include <colorspace_fragment>\n}'});
 
 const tint=new T.Color();
@@ -29,7 +29,7 @@ export class Sculpt{
   for(let i=0;i<p.count;i+=3){v.forEach((q,k)=>q.fromBufferAttribute(p,i+k));const n=e.subVectors(v[1],v[0]).cross(f.subVectors(v[2],v[0])).clone();faces.push(n);
    for(const q of v){const k=key(q);if(!hulls.has(k))hulls.set(k,new T.Vector3());hulls.get(k).add(n);}}
   for(let i=0;i<p.count;i+=3){v.forEach((q,k)=>q.fromBufferAttribute(p,i+k));const n=faces[i/3].normalize(),c=e.copy(v[0]).add(v[1]).add(v[2]).divideScalar(3);
-   tint.set(typeof paint==='function'?paint(c,n,this.rnd):paint);const k=1+(this.rnd()-.5)*2*vary;tint.multiplyScalar(k);
+   tint.set(typeof paint==='function'?paint(c,n,this.rnd,i/3):paint);const k=1+(this.rnd()-.5)*2*vary;tint.multiplyScalar(k);
    for(let j=0;j<3;j++){const q=v[j],h=hullFrom?f.set(q.x-hullFrom[0],q.y-hullFrom[1],q.z-hullFrom[2]):hulls.get(key(q));const l=h.length()||1;this.position.push(q.x,q.y,q.z);this.hull.push(h.x/l,h.y/l,h.z/l);
     if(smooth)this.normal.push(given.getX(i+j),given.getY(i+j),given.getZ(i+j));else this.normal.push(n.x,n.y,n.z);this.colour.push(tint.r,tint.g,tint.b);}}
   return this;}
@@ -61,8 +61,24 @@ export class Sculpt{
   for(let i=0;i<rings.length-1;i++)for(let k=0;k<sides;k++){const n=(k+1)%sides;tri(rings[i][k],rings[i][n],rings[i+1][n]);tri(rings[i][k],rings[i+1][n],rings[i+1][k]);}
   for(let k=0;k<sides;k++){tri(curve[0],rings[0][(k+1)%sides],rings[0][k]);tri(curve.at(-1),rings.at(-1)[k],rings.at(-1)[(k+1)%sides]);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));return this.add(g,paint,{vary});}
+ // Skin stretched over a row of rings (each ring a list of points): blades, cloth, hoods, limbs.
+ // paint may also use (centre,normal,rnd,ring,side,half) to colour by position on the skin.
+ loft(rings,paint,options={}){
+  const pos=[],where=[],tri=(a,b,c,w)=>{pos.push(...a,...b,...c);where.push(w);},n=rings[0].length,last=rings.length-1,middle=r=>r.reduce((t,p)=>[t[0]+p[0]/n,t[1]+p[1]/n,t[2]+p[2]/n],[0,0,0]);
+  for(let i=0;i<last;i++)for(let k=0;k<n;k++){const m=(k+1)%n,a=rings[i][k],b=rings[i][m],c=rings[i+1][m],d=rings[i+1][k];tri(a,b,c,[i,k,0]);tri(a,c,d,[i,k,1]);}
+  const a=middle(rings[0]),z=middle(rings[last]);for(let k=0;k<n;k++){const m=(k+1)%n;tri(a,rings[0][m],rings[0][k],[-1,k,0]);tri(z,rings[last][k],rings[last][m],[last,k,0]);}
+  // Whatever order the rings came in, the skin must face outwards.
+  let volume=0;for(let i=0;i<pos.length;i+=9){const[ax,ay,az,bx,by,bz,cx,cy,cz]=pos.slice(i,i+9);volume+=ax*(by*cz-bz*cy)+ay*(bz*cx-bx*cz)+az*(bx*cy-by*cx);}
+  if(volume<0)for(let i=0;i<pos.length;i+=9)for(let k=0;k<3;k++){const t=pos[i+3+k];pos[i+3+k]=pos[i+6+k];pos[i+6+k]=t;}
+  // Drop slivers with no area (where rings close to a point).
+  const keepPos=[],keep=[];for(let i=0;i<where.length;i++){const q=pos.slice(i*9,i*9+9),u=[q[3]-q[0],q[4]-q[1],q[5]-q[2]],v=[q[6]-q[0],q[7]-q[1],q[8]-q[2]];if(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>1e-7){keepPos.push(...q);keep.push(where[i]);}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(keepPos,3));
+  return this.add(g,typeof paint==='function'?(c,m,r,i)=>paint(c,m,r,...keep[i]):paint,options);}
  geometry(){const g=new T.BufferGeometry();for(const[name,data]of[['position',this.position],['normal',this.normal],['color',this.colour],['hull',this.hull]])g.setAttribute(name,new T.Float32BufferAttribute(data,3));g.computeBoundingSphere();return g;}
  mesh(material,ink){return inked(this.geometry(),material,ink);}
 }
+// Rings for loft(): an oval lying across z (heads, hoods) or across y (bodies, sleeves).
+export const ovalZ=(x,y,z,w,h,n=8,shape=()=>[1,0,0])=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,[k,up,out]=shape(Math.cos(a),Math.sin(a));return[x+Math.sin(a)*w*k,y+Math.cos(a)*h+up,z+out];});
+export const ovalY=(x,y,z,w,d,n=8,start=0)=>Array.from({length:n},(_,i)=>{const a=(i+start)/n*Math.PI*2;return[x+Math.sin(a)*w,y,z+Math.cos(a)*d];});
 // A mesh plus its outline, as one group.
 export function inked(geometry,material,ink){const group=new T.Group(),body=new T.Mesh(geometry,material);body.castShadow=body.receiveShadow=true;group.add(body);if(ink)group.add(new T.Mesh(geometry,ink));group.userData.body=body;return group;}
