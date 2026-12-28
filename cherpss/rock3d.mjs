@@ -1,5 +1,5 @@
 // The Rock in 3D: a golem of separate boulders. Knocked out, it falls apart.
-import * as T from './vendor/three-r188.js';
+import * as T from './vendor/three-r188-2.js';
 import {Sculpt,seeded} from './toon.mjs';
 import {Champion3D,ease,clamp,mix} from './champion3d.mjs';
 import {RULES} from './arena.mjs';

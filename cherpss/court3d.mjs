@@ -1,5 +1,5 @@
 // The courtyard in 3D: a marble platform above the clouds, two benches and the chess pieces on them.
-import * as T from './vendor/three-r188.js';
+import * as T from './vendor/three-r188-2.js';
 import {Sculpt,toon,outlineMaterial,inked,seeded} from './toon.mjs';
 import {courtyard} from './art.mjs';
 

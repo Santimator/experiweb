@@ -1,6 +1,6 @@
 // The Scissors in 3D: a lean mantis assassin, all points and edges, with two serrated sickles.
 // Knocked out, it ends up on its back.
-import * as T from './vendor/three-r188.js';
+import * as T from './vendor/three-r188-2.js';
 import {Sculpt,ovalZ,ovalY} from './toon.mjs';
 import {Champion3D,ease,clamp,mix} from './champion3d.mjs';
 

@@ -1,7 +1,7 @@
 // Draws a duel in 3D. Same call as render.mjs, so the fight rules, the AI and the saves know nothing
 // about it: it only reads the world. The 3D picture is copied onto the page's own canvas and the bars
 // and numbers are drawn flat on top.
-import * as T from './vendor/three-r188.js';
+import * as T from './vendor/three-r188-2.js';
 import {buildCourt,chessPiece,BENCH} from './court3d.mjs';
 import {Rock3D} from './rock3d.mjs';
 import {Scissors3D} from './scissors3d.mjs';

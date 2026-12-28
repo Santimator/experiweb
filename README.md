@@ -22,7 +22,7 @@ Chess + Rock-Paper-Scissors. Normal chess moves, but a capture doesn't just happ
 - **Solo:** play against the AI, Hellagoof (beatable, mostly) or Hellagood (a real challenge), in both the chess and the duels (`ai.mjs`).
 - `cherpss/art.html` loops an automatic demo fight, with a selector to compare the 3D view, the 3D courtyard with the painted champions, and the original painting.
 - **Duels in 3D:** `stage.mjs` picks the view and falls back to the flat one (`render.mjs`) when WebGL is missing. `arena3d.mjs` only reads the fight, so rules, AI and saves are untouched. It loads when a duel is coming, not with the board. The champions (`rock3d.mjs`, `scissors3d.mjs`, `paper3d.mjs`, on the skeleton in `champion3d.mjs`) and the courtyard (`court3d.mjs`) are modelled in code with the shapes in `toon.mjs`; there are no model files.
-- **three.js:** `cherpss/vendor/three-r188.js` is a trimmed, minified bundle of three.js r188 (MIT), made with esbuild from a file that re-exports only the classes the arena imports. To use another class or version, rebuild it under a new file name (`.js` files are cached for a year).
+- **three.js:** `cherpss/vendor/three-r188-2.js` is a trimmed, minified bundle of three.js r188 (MIT), made with esbuild from a file that re-exports only the classes the arena imports. To use another class or version, rebuild it under a new file name (`.js` files are cached for a year).
 - Matches are saved in the browser's `localStorage`.
 - The code is ES modules (`*.mjs`), so it needs to be served over HTTP. Opening the file directly from disk won't work.
 

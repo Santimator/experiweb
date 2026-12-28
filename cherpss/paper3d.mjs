@@ -1,6 +1,6 @@
 // The Paper in 3D: a small mage lost inside a huge hood, dressed in loose torn pages that swing on
 // their own. Knocked out, the robe falls open on the floor, empty, and the pages fly.
-import * as T from './vendor/three-r188.js';
+import * as T from './vendor/three-r188-2.js';
 import {Sculpt,ovalZ,ovalY} from './toon.mjs';
 import {Champion3D,ease,clamp,mix} from './champion3d.mjs';
 

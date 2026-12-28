@@ -1,6 +1,6 @@
 // What the three 3D champions share: a skeleton of stiff parts whose pose is computed from the fight
 // itself (arena.mjs), so what you see is always what the rules are doing.
-import * as T from './vendor/three-r188.js';
+import * as T from './vendor/three-r188-2.js';
 import {toon,outlineMaterial} from './toon.mjs';
 export const ease=t=>t*t*(3-2*t),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 // A crescent blade or any flat cut-out: x runs down the arm (-y), y runs forward (+z).
