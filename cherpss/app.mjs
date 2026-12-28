@@ -1,7 +1,7 @@
 import {newGame,moves,captureTarget,square,PIECES,NAMES,TYPES,inCheck,validateSave,positionKey,migrateRoster,ROSTER_SIZE} from './engine.mjs';
 import {Match} from './match.mjs';
 import {surge} from './arena.mjs';
-import {drawArena} from './render.mjs';
+import {drawArena,loadStage,prepareStage} from './stage.mjs';
 import {loadArtwork} from './art.mjs';
 // Champion icons are crops of each champion's idle sprite, trimmed to the figure (Black's face left).
 // Idle-frame crops of each team's champions sheet.
@@ -147,7 +147,7 @@ $('promotionDialog').addEventListener('close',()=>render());
 $('startBtn').onclick=()=>{const opp=$('opponentSelect').value,side=$('sideSelect').value;solo=LEVELS[opp]?{level:opp,human:side==='random'?(Math.random()<.5?'w':'b'):side}:null;aiBusy=false;match=new Match(newGame($('modeSelect').value),$('durationSelect').value==='60'?60:null);selected=null;handoff=false;keys.clear();pressed.clear();$('newDialog').close();save();render();};
 // The figurines are needed at once; the arena art (about 2 MB) loads once the page has settled, or as soon as a duel needs it.
 loadArtwork('board').then(ok=>{if(!ok)document.documentElement?.classList.add('no-figurines');});
-function loadArenaArt(){if(loadArenaArt.started)return;loadArenaArt.started=true;loadArtwork('arena').then(ok=>{if(!ok)toast('Some artwork could not load. Please refresh to try again.');render();});}
+function loadArenaArt(){if(loadArenaArt.started)return;loadArenaArt.started=true;const stage=loadStage();loadArtwork('arena').then(async ok=>{if(!ok)toast('Some artwork could not load. Please refresh to try again.');render();await stage;prepareStage();});}
 if(document.readyState==='complete'||typeof addEventListener!=='function')setTimeout(loadArenaArt,1200);else addEventListener('load',()=>setTimeout(loadArenaArt,1200));
 renderControls();render();save();requestAnimationFrame(frame);
 if(saved&&validateSave(saved.game))toast('Your match is back.');
